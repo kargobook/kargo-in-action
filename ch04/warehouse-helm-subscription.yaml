@@ -1,7 +1,7 @@
-# Chapter: 4. Modeling your delivery: Warehouses, Freight, and Stage graphs
-# Section: 4.1.1 Subscription types
-# Kargo version: 1.12.1
-# Status: UNVERIFIED
+# Chapter: 4. Modeling your delivery: Warehouses, Freight, and pipelines
+# Section: 4.1.2 Chart subscriptions
+# Kargo version: 1.12.8
+# Status: VERIFIED
 
 # tag::content[]
 spec:

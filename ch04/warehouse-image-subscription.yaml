@@ -1,17 +1,13 @@
-# Chapter: 4. Modeling your delivery: Warehouses, Freight, and Stage graphs
-# Section: 4.1.1 Subscription types
-# Kargo version: 1.12.1
-# Status: UNVERIFIED
+# Chapter: 4. Modeling your delivery: Warehouses, Freight, and pipelines
+# Section: 4.1.1 Image subscriptions
+# Kargo version: 1.12.8
+# Status: VERIFIED
 
 # tag::content[]
 spec:
   subscriptions:
   - image:
-      repoURL: ghcr.io/kargobook/demo-app                 # <1>
-      constraint: ">=1.0.0 <2.0.0"                        # <2>
-      ignoreTagsRegexes:                                  # <3>
-      - latest
-      - dev
-      - ".*-rc.*"
-      platform: linux/amd64                               # <4>
+      repoURL: ghcr.io/kargobook/demo-app       # <1>
+      imageSelectionStrategy: SemVer            # <2>
+      constraint: ">=1.0.0 <2.0.0"              # <3>
 # end::content[]

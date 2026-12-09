@@ -1,8 +1,9 @@
 # Chapter: 3. Getting started with Kargo
-# Section: Defining the Stages
-# Kargo version: 1.12.1
-# Status: UNVERIFIED
-# Source: https://github.com/kargobook/demo-gitops/blob/main/setup/07-stage-prod.yaml
+# Section: Building the promotion pipeline
+# Kargo version: 1.12.x
+# Status: VERIFIED
+# Source: https://github.com/kargobook/demo-gitops/blob/main/setup/kargo/03-stages/prod.yaml
+# (identical except for the fork-URL placeholder and the callout markers)
 
 # tag::content[]
 apiVersion: kargo.akuity.io/v1alpha1
@@ -15,9 +16,11 @@ spec:
   - origin:
       kind: Warehouse
       name: demo-app
+    # tag::sources[]
     sources:
-      stages:
+      stages:                                # <1>
       - pre-prod
+      # end::sources[]
   promotionTemplate:
     spec:
       vars:
@@ -25,32 +28,42 @@ spec:
           value: https://github.com/kargobook/demo-gitops.git
       steps:
       - uses: git-clone
+        as: clone
         config:
           repoURL: ${{ vars.gitRepo }}
           checkout:
           - branch: main
             path: ./repo
+      # tag::update[]
       - uses: yaml-update
+        as: update
         config:
           path: ./repo/envs/prod/values.yaml
+          # end::update[]
           updates:
+          # The chart deploys by the digest below. The tag is written only
+          # to keep the values file readable.
+          - key: image.tag
+            value: ${{ imageFrom("ghcr.io/kargobook/demo-app").Tag }}
           - key: image.digest
             value: ${{ imageFrom("ghcr.io/kargobook/demo-app").Digest }}
       - uses: git-commit
+        as: commit
         config:
           path: ./repo
+          # tag::commit[]
           message: 'Promote to prod: ${{ imageFrom("ghcr.io/kargobook/demo-app").Tag }}'
+          # end::commit[]
       - uses: git-push
         as: push
         config:
           path: ./repo
           targetBranch: main
+      # tag::sync[]
       - uses: argocd-update
+        as: sync
         config:
           apps:
           - name: demo-prod
-            sources:
-            - repoURL: ${{ vars.gitRepo }}
-              desiredRevision: ${{ outputs.push.commit }}
-              updateTargetRevision: true
+          # end::sync[]
 # end::content[]

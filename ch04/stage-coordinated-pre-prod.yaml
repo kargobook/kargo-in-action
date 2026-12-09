@@ -1,7 +1,7 @@
-# Chapter: 4. Modeling your delivery: Warehouses, Freight, and Stage graphs
-# Section: 4.4.4 Multi-service Stage graphs
-# Kargo version: 1.12.1
-# Status: UNVERIFIED
+# Chapter: 4. Modeling your delivery: Warehouses, Freight, and pipelines
+# Section: 4.3.1 Freight requests
+# Kargo version: 1.12.8
+# Status: VERIFIED
 
 # tag::content[]
 apiVersion: kargo.akuity.io/v1alpha1
@@ -10,19 +10,19 @@ metadata:
   name: pre-prod
   namespace: kargobook-demo
 spec:
-  requestedFreight:                                  # <1>
+  requestedFreight:                                 # <1>
   - origin:
       kind: Warehouse
       name: payments-warehouse
     sources:
       stages:
-      - payments-dev
+      - dev
   - origin:
       kind: Warehouse
-      name: auth-warehouse                           # <2>
+      name: auth-warehouse
     sources:
       stages:
-      - auth-dev
+      - dev
   promotionTemplate:
     spec:
       vars:
@@ -30,24 +30,32 @@ spec:
           value: https://github.com/kargobook/demo-gitops.git
       steps:
       - uses: git-clone
+        as: clone
         config:
           repoURL: ${{ vars.gitRepo }}
           checkout:
           - branch: main
             path: ./repo
-      - uses: yaml-update
+      - uses: yaml-update                           # <2>
+        as: update-payments
         config:
           path: ./repo/apps/payments/envs/pre-prod/values.yaml
           updates:
+          - key: image.tag
+            value: ${{ imageFrom("ghcr.io/kargobook/payments-api").Tag }}
           - key: image.digest
             value: ${{ imageFrom("ghcr.io/kargobook/payments-api").Digest }}
       - uses: yaml-update
+        as: update-auth
         config:
           path: ./repo/apps/auth/envs/pre-prod/values.yaml
           updates:
+          - key: image.tag
+            value: ${{ imageFrom("ghcr.io/kargobook/auth-service").Tag }}
           - key: image.digest
             value: ${{ imageFrom("ghcr.io/kargobook/auth-service").Digest }}
-      - uses: git-commit                             # <3>
+      - uses: git-commit                            # <3>
+        as: commit
         config:
           path: ./repo
           message: 'Promote payments-api and auth-service to pre-prod'
@@ -57,16 +65,9 @@ spec:
           path: ./repo
           targetBranch: main
       - uses: argocd-update
+        as: sync
         config:
-          apps:
+          apps:                                     # <4>
           - name: payments-pre-prod
-            sources:
-            - repoURL: ${{ vars.gitRepo }}
-              desiredRevision: ${{ outputs.push.commit }}
-              updateTargetRevision: true
           - name: auth-pre-prod
-            sources:
-            - repoURL: ${{ vars.gitRepo }}
-              desiredRevision: ${{ outputs.push.commit }}
-              updateTargetRevision: true
 # end::content[]

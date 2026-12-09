@@ -2,14 +2,14 @@
 
 Example YAML and configuration from **_Kargo in Action: Continuous promotion for Kubernetes_** (Manning), by Ken Cochrane, Jesse Suen, and Kent Rancourt. Examples are organized by chapter and match the listings in the book.
 
-> **MEAP note:** the book is in early access and under active development. Chapters 1–3 are the current review focus; later-chapter examples are still being finalized.
+> **MEAP note:** the book is in early access and under active development. The chapter 3 and 4 examples match the current manuscript; later-chapter examples are still being finalized.
 
 ## Layout
 
 | Folder | Chapter |
 |---|---|
 | [`ch03/`](ch03) | Ch 3, Getting started with Kargo (install + first promotion) |
-| [`ch04/`](ch04) | Ch 4, Modeling your delivery: Warehouses, Freight, and Stage graphs |
+| [`ch04/`](ch04) | Ch 4, Modeling your delivery: Warehouses, Freight, and pipelines |
 | [`ch05/`](ch05) | Ch 5, Promoting safely: automatic, manual, and recoverable |
 | [`ch07/`](ch07) | Ch 7, Scaling Kargo across services and teams |
 | [`appendix-a/`](appendix-a) | Appendix A, Kargo resource reference |

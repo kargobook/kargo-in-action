@@ -1,0 +1,37 @@
+# Chapter: 4. Modeling your delivery: Warehouses, Freight, and pipelines
+# Section: 4.4.5 A hotfix path into prod
+# Kargo version: 1.12.8
+# Status: VERIFIED
+
+# tag::content[]
+apiVersion: kargo.akuity.io/v1alpha1
+kind: Stage
+metadata:
+  name: hotfix
+  namespace: demo
+spec:
+  requestedFreight:
+  - origin:
+      kind: Warehouse
+      name: demo-app
+    sources:
+      stages:
+      - dev                                        # <1>
+  # promotionTemplate: writes envs/hotfix/values.yaml, syncs demo-hotfix
+---
+apiVersion: kargo.akuity.io/v1alpha1
+kind: Stage
+metadata:
+  name: prod
+  namespace: demo
+spec:
+  requestedFreight:
+  - origin:
+      kind: Warehouse
+      name: demo-app
+    sources:
+      stages:
+      - pre-prod                                   # <2>
+      - hotfix                                     # <3>
+  # promotionTemplate: unchanged from chapter 3
+# end::content[]

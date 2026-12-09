@@ -1,18 +1,18 @@
 # Chapter: 3. Getting started with Kargo
-# Section: Defining the Warehouse
-# Kargo version: 1.12.1
-# Status: UNVERIFIED
+# Section: Building the promotion pipeline
+# Kargo version: 1.12.x
+# Status: VERIFIED
+# Source: https://github.com/kargobook/demo-gitops/blob/main/setup/kargo/02-warehouse.yaml
 
 # tag::content[]
 apiVersion: kargo.akuity.io/v1alpha1
 kind: Warehouse
 metadata:
-  name: demo-app
-  namespace: demo
+  name: demo-app                                   # <1>
+  namespace: demo                                  # <2>
 spec:
   subscriptions:
   - image:
-      repoURL: ghcr.io/kargobook/demo-app
-      constraint: ">=1.0.0 <2.0.0"
-
+      repoURL: ghcr.io/kargobook/demo-app          # <3>
+      constraint: ">=1.0.0 <1.4.0"                 # <4>
 # end::content[]

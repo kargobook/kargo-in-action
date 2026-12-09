@@ -42,14 +42,14 @@ jobs:
     - uses: actions/setup-go@v5
       with:
         go-version: '1.23'
-        cache-dependency-path: tests/semver-prerelease-constraint/go.sum
-    - name: Verify the ch04 pre-release constraint claim
-      working-directory: tests/semver-prerelease-constraint
+        cache-dependency-path: tests/semver-constraints/go.sum
+    - name: Verify the ch04 semantic version constraint claims
+      working-directory: tests/semver-constraints
       env:
         # The Kargo release the book is written against. TestSemverVersionMatchesKargo
         # compares this module's Masterminds/semver pin against Kargo's own, so the
         # test keeps describing Kargo's behavior and not just a local pin.
-        KARGO_VERSION: v1.12.1
+        KARGO_VERSION: v1.12.8
       run: |
         curl -fsSL -o /tmp/kargo-go.mod \
           "https://raw.githubusercontent.com/akuity/kargo/${KARGO_VERSION}/go.mod"
@@ -66,7 +66,7 @@ jobs:
         helm install cert-manager oci://quay.io/jetstack/charts/cert-manager \
           --namespace cert-manager --create-namespace --set crds.enabled=true --wait
         helm install kargo oci://ghcr.io/akuity/kargo-charts/kargo \
-          --version 1.12.1 \
+          --version 1.12.8 \
           --namespace kargo --create-namespace \
           --set api.adminAccount.passwordHash='$2a$10$placeholderplaceholderplaceholderplaceholderplaceholder' \
           --set api.adminAccount.tokenSigningKey=ci-signing-key \
@@ -78,21 +78,23 @@ jobs:
         # webhook rejects Stages/Warehouses in a namespace unless it was
         # provisioned by a real (non-dry-run) Project apply, which is what
         # labels the namespace `kargo.akuity.io/project: "true"`. First
-        # observed on Kargo 1.11.0; CI now targets 1.12.1, and this job fails
-        # loudly if the behavior changes: dry-running a Stage against a
-        # `kubectl create namespace`-only namespace fails with
-        # `namespace "demo" is not a project`.
-        kubectl apply -f ch03/project-demo.yaml
-        # No book example defines a Project named kargobook-demo (only
-        # ch04/stage-coordinated-pre-prod.yaml and
-        # ch04/warehouse-multi-artifact.yaml use that namespace); this
-        # Project is CI scaffolding only, not sourced from the book.
-        cat <<'PROJECT' | kubectl apply -f -
+        # observed on Kargo 1.11.0; this job fails loudly if the behavior
+        # changes: dry-running a Stage against a `kubectl create
+        # namespace`-only namespace fails with `namespace "demo" is not a
+        # project`.
+        #
+        # Chapter 3 creates the demo Project with `kargo create project demo`,
+        # and no example defines a Project named kargobook-demo (the ch04
+        # multi-service examples use that namespace), so both Projects are
+        # CI scaffolding, not sourced from the book.
+        for project in demo kargobook-demo; do
+          cat <<PROJECT | kubectl apply -f -
         apiVersion: kargo.akuity.io/v1alpha1
         kind: Project
         metadata:
-          name: kargobook-demo
+          name: ${project}
         PROJECT
+        done
 
         # Files below are intentionally excluded from the dry-run loop. Each
         # one legitimately cannot pass `kubectl apply --dry-run=server` in
@@ -101,54 +103,24 @@ jobs:
         # not a content bug. Do not add a file here to silence a real
         # failure; every entry must have a reason a reviewer can check.
         #
-        # ch03/git-credentials-secret.yaml
-        #   Contains credential-shaped placeholder material. Excluded from
-        #   automated apply entirely; handled separately, out of scope for
-        #   this CI check.
-        # ch03/argocd-apps.yaml
-        #   Requires Argo CD's `Application` CRD. This job installs no Argo
-        #   CD, so that CRD does not exist here.
+        # ch03/argocd-applicationset.yaml
+        #   Requires Argo CD's `ApplicationSet` CRD. This job installs no
+        #   Argo CD, so that CRD does not exist here.
         # ch03/values-dev.yaml
         #   A Helm values file for the demo-app chart, not a Kubernetes
         #   object: no apiVersion/kind, so there is nothing for the API
         #   server to validate. Argo CD renders it with the chart.
         # ch03/freight-example.yaml
-        #   Documented in its own header as illustrative only: Freight is
-        #   created by the Warehouse controller, never authored by hand.
-        #   Its `metadata.name` is a content hash Kargo itself computes; a
-        #   hand-typed value has no controller-created Warehouse behind it
-        #   to match against.
-        # ch03/promotion-example.yaml
-        #   Documented in its own header as illustrative: it shows what
-        #   Kargo persists in `status` *after* a promotion runs. `status`
-        #   is a status subresource that a plain `apply` cannot set, and it
-        #   references a Freight digest that was never created in this
-        #   cluster.
-        # ch04/warehouse-git-subscription.yaml
-        # ch04/warehouse-helm-subscription.yaml
-        # ch04/warehouse-image-subscription.yaml
-        # ch04/warehouse-semver-prerelease.yaml
-        #   Each is a bare `spec:`/field fragment used to show one
-        #   subscription shape in isolation. None has `apiVersion`/`kind`,
-        #   so the API server has nothing to validate against. Meant to be
-        #   read and merged into a full Warehouse manifest, not applied.
-        # ch04/stage-pre-prod-from-smoke.yaml
-        # ch04/stage-prod-from-rc.yaml
-        #   Same pattern: fragments showing only the `requestedFreight`
-        #   delta, explicitly labeled "Fragment... merge into your full
-        #   Stage manifest" in the file's own header comment.
+        # ch04/freight-image-and-chart.yaml
+        #   Freight that a Warehouse created, shown as captured from a
+        #   cluster. Its `metadata.name` is a hash Kargo computes, and
+        #   Kargo admits Freight only for an existing Warehouse whose
+        #   subscriptions it matches, which this cluster doesn't have.
         SKIP_FILES=(
-          "ch03/git-credentials-secret.yaml"
-          "ch03/argocd-apps.yaml"
+          "ch03/argocd-applicationset.yaml"
           "ch03/values-dev.yaml"
           "ch03/freight-example.yaml"
-          "ch03/promotion-example.yaml"
-          "ch04/warehouse-git-subscription.yaml"
-          "ch04/warehouse-helm-subscription.yaml"
-          "ch04/warehouse-image-subscription.yaml"
-          "ch04/warehouse-semver-prerelease.yaml"
-          "ch04/stage-pre-prod-from-smoke.yaml"
-          "ch04/stage-prod-from-rc.yaml"
+          "ch04/freight-image-and-chart.yaml"
         )
 
         should_skip() {
@@ -159,13 +131,50 @@ jobs:
           return 1
         }
 
+        # Most ch04 listings show only a Warehouse's or a Stage's `spec`.
+        # Those fragments are wrapped in a full resource before the dry
+        # run, with the kind taken from the file name (warehouse-* or
+        # stage-*), so the API server still validates every field they
+        # set. A fragment whose file name names neither kind fails.
+        mkdir -p /tmp/wrapped
+        wrap_if_fragment() {
+          local f="$1"
+          if grep -q '^kind:' "$f"; then
+            echo "$f"
+            return
+          fi
+          local base kind
+          base="$(basename "$f")"
+          case "$base" in
+            warehouse-*) kind=Warehouse ;;
+            stage-*) kind=Stage ;;
+            *) echo "UNKNOWN-FRAGMENT"; return ;;
+          esac
+          local out="/tmp/wrapped/${base}"
+          {
+            echo "apiVersion: kargo.akuity.io/v1alpha1"
+            echo "kind: ${kind}"
+            echo "metadata:"
+            echo "  name: ci-fragment"
+            echo "  namespace: demo"
+            grep -v '^# \(tag\|end\)::' "$f"
+          } > "$out"
+          echo "$out"
+        }
+
         fail=0
         for f in $(find ch03 ch04 -name '*.yaml' | sort); do
           if should_skip "$f"; then
             echo "SKIP $f"
             continue
           fi
-          if ! kubectl apply --dry-run=server -f "$f" >/dev/null 2>err.txt; then
+          target="$(wrap_if_fragment "$f")"
+          if [[ "$target" == "UNKNOWN-FRAGMENT" ]]; then
+            echo "FAIL $f: a fragment, but its name doesn't say whether it's a Warehouse or a Stage"
+            fail=1
+            continue
+          fi
+          if ! kubectl apply --dry-run=server -f "$target" >/dev/null 2>err.txt; then
             echo "FAIL $f"; cat err.txt; fail=1
           else
             echo "OK $f"

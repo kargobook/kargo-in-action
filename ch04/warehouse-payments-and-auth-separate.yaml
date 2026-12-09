@@ -1,0 +1,26 @@
+# Chapter: 4. Modeling your delivery: Warehouses, Freight, and pipelines
+# Section: 4.2.1 Artifacts that move independently
+# Kargo version: 1.12.8
+# Status: VERIFIED
+
+# tag::content[]
+apiVersion: kargo.akuity.io/v1alpha1
+kind: Warehouse
+metadata:
+  name: payments-warehouse                      # <1>
+  namespace: kargobook-demo
+spec:
+  subscriptions:
+  - image:
+      repoURL: ghcr.io/kargobook/payments-api
+---
+apiVersion: kargo.akuity.io/v1alpha1
+kind: Warehouse
+metadata:
+  name: auth-warehouse                          # <2>
+  namespace: kargobook-demo
+spec:
+  subscriptions:
+  - image:
+      repoURL: ghcr.io/kargobook/auth-service
+# end::content[]

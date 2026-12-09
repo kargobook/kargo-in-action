@@ -1,0 +1,36 @@
+# Chapter: 4. Modeling your delivery: Warehouses, Freight, and pipelines
+# Section: 4.4.4 Services updated in order
+# Kargo version: 1.12.8
+# Status: VERIFIED
+
+# tag::content[]
+apiVersion: kargo.akuity.io/v1alpha1
+kind: Stage
+metadata:
+  name: api-pre-prod
+  namespace: kargobook-demo
+spec:
+  requestedFreight:
+  - origin:
+      kind: Warehouse
+      name: web
+    sources:
+      stages:
+      - storefront-dev                             # <1>
+  # promotionTemplate: updates checkout-api only   # <2>
+---
+apiVersion: kargo.akuity.io/v1alpha1
+kind: Stage
+metadata:
+  name: storefront-pre-prod
+  namespace: kargobook-demo
+spec:
+  requestedFreight:
+  - origin:
+      kind: Warehouse
+      name: web
+    sources:
+      stages:
+      - api-pre-prod                               # <3>
+  # promotionTemplate: updates storefront only     # <4>
+# end::content[]

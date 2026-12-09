@@ -1,0 +1,14 @@
+# Chapter: 4. Modeling your delivery: Warehouses, Freight, and pipelines
+# Section: 4.1.1 Image subscriptions
+# Kargo version: 1.12.8
+# Status: VERIFIED
+
+# tag::content[]
+spec:
+  subscriptions:
+  - image:
+      repoURL: ghcr.io/kargobook/payments-api
+      imageSelectionStrategy: NewestBuild       # <1>
+      allowTagsRegexes:                         # <2>
+      - '^sha-[0-9a-f]{7}$'
+# end::content[]
