@@ -17,7 +17,8 @@ spec:
     sources:
       stages:
       - pre-prod-us                                # <1>
-  # promotionTemplate: writes envs/prod-us-east/values.yaml, syncs demo-prod-us-east
+  # promotionTemplate: writes envs/prod-us-east/values.yaml,
+  #   syncs demo-prod-us-east
 ---
 apiVersion: kargo.akuity.io/v1alpha1
 kind: Stage
@@ -32,5 +33,6 @@ spec:
     sources:
       stages:
       - pre-prod-eu                                # <2>
-  # promotionTemplate: writes envs/prod-eu/values.yaml, syncs demo-prod-eu
+  # promotionTemplate: writes envs/prod-eu/values.yaml,
+  #   syncs demo-prod-eu
 # end::content[]
