@@ -2,19 +2,20 @@
 
 Standalone verification programs, kept separate from the chapter examples so they can be re-run as Kargo and its dependencies move. They run in CI (the `semver-claim` job in [`.github/workflows/verify.yml`](../.github/workflows/verify.yml)), so a claim that stops holding turns the build red instead of printing a verdict nobody reads.
 
-## `semver-prerelease-constraint/`
+## `semver-constraints/`
 
-Checks the two claims chapter 4's Listing 4.4 makes about the constraint `>=1.2.0-rc.0 <1.2.0`:
+Checks the claims chapter 4 makes about semantic version constraints, in section 4.1.1:
 
-1. The `-rc.0` lower bound admits `1.2.0-rc.*` tags and nothing else: not `1.2.0-beta.*`, not the final `1.2.0`, and nothing outside the `1.2.0` release.
-2. A Warehouse image subscription's `strictSemvers` setting governs whether a tag is recognized as a semantic version at all, not how an already-parsed version is checked against a constraint. The tag list includes `1.2`, which `strictSemvers: true` rejects for its missing `PATCH` component, and `v1.2.0-rc.1`, which it *accepts*, because Kargo trims a leading `v` before the strict check.
+1. Each shorthand in table 4.1 (`^1.2.0`, `~1.2.0`, `1.2.x`, `^1.2.0 || ^2.0.0`) admits exactly the versions its explicit range admits.
+2. A pre-release such as `1.3.0-rc.1` matches none of those constraints.
+3. A constraint matches pre-releases only when it names one itself, as `>=1.0.0-0 <2.0.0` does, and `1.0.0-0` is the lowest possible pre-release of 1.0.0. The test also records that this range admits `2.0.0-rc.1`, because pre-releases of 2.0.0 sort below 2.0.0.
 
-It uses `github.com/Masterminds/semver/v3` and reproduces Kargo's own `pkg/controller/semver.Parse`, which wraps `semver.NewVersion` and `semver.StrictNewVersion`.
+Kargo reads constraints with `github.com/Masterminds/semver/v3`, the library this test uses.
 
 Run it:
 
 ```bash
-cd semver-prerelease-constraint
+cd semver-constraints
 go test -v ./...
 ```
 
@@ -22,7 +23,7 @@ go test -v ./...
 
 ```bash
 curl -fsSL -o /tmp/kargo-go.mod \
-  https://raw.githubusercontent.com/akuity/kargo/v1.12.1/go.mod
+  https://raw.githubusercontent.com/akuity/kargo/v1.12.8/go.mod
 KARGO_GO_MOD=/tmp/kargo-go.mod go test -count=1 -v ./...
 ```
 

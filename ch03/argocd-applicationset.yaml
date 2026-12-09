@@ -1,0 +1,45 @@
+# Chapter: 3. Getting started with Kargo
+# Section: Setting up the GitOps repository and Argo CD Applications
+# Kargo version: 1.12.x
+# Status: VERIFIED
+# Source: https://github.com/kargobook/demo-gitops/blob/main/setup/argocd/applicationset.yaml
+# (identical except for the fork-URL placeholder and the callout markers)
+
+# tag::content[]
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: demo
+  namespace: argocd
+spec:
+  generators:
+  - list:
+      elements:                                    # <1>
+      - env: dev
+      - env: pre-prod
+      - env: prod
+  template:
+    metadata:
+      name: demo-{{env}}
+      annotations:
+        kargo.akuity.io/authorized-stage: "demo:{{env}}"   # <2>
+    spec:
+      project: default
+      source:
+        repoURL: https://github.com/kargobook/demo-gitops.git   # <3>
+        targetRevision: main
+        path: charts/demo-app
+        helm:
+          releaseName: demo-app                    # <4>
+          valueFiles:
+          - ../../envs/{{env}}/values.yaml         # <5>
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: demo-{{env}}
+      syncPolicy:
+        automated:                                 # <6>
+          prune: true
+          selfHeal: true
+        syncOptions:
+        - CreateNamespace=true
+# end::content[]

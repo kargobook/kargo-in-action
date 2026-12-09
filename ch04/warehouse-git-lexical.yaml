@@ -1,0 +1,14 @@
+# Chapter: 4. Modeling your delivery: Warehouses, Freight, and pipelines
+# Section: 4.1.3 Git subscriptions
+# Kargo version: 1.12.8
+# Status: VERIFIED
+
+# tag::content[]
+spec:
+  subscriptions:
+  - git:
+      repoURL: https://github.com/kargobook/demo-gitops.git
+      commitSelectionStrategy: Lexical          # <1>
+      allowTagsRegexes:                         # <2>
+      - '^nightly-\d{8}$'
+# end::content[]

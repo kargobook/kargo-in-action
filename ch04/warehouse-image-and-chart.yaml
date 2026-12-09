@@ -1,0 +1,18 @@
+# Chapter: 4. Modeling your delivery: Warehouses, Freight, and pipelines
+# Section: 4.2.2 Artifacts that move together
+# Kargo version: 1.12.8
+# Status: VERIFIED
+
+# tag::content[]
+apiVersion: kargo.akuity.io/v1alpha1
+kind: Warehouse
+metadata:
+  name: demo-app
+  namespace: demo
+spec:
+  subscriptions:
+  - image:
+      repoURL: ghcr.io/kargobook/demo-app               # <1>
+  - chart:
+      repoURL: oci://ghcr.io/kargobook/charts/demo-app  # <2>
+# end::content[]

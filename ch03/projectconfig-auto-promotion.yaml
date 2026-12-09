@@ -1,7 +1,8 @@
 # Chapter: 3. Getting started with Kargo
-# Section: 3.5 Building your first promotion
-# Kargo version: 1.12.1
-# Status: UNVERIFIED
+# Section: Promoting to dev automatically
+# Kargo version: 1.12.x
+# Status: VERIFIED
+# Source: https://github.com/kargobook/demo-gitops/blob/main/setup/kargo/04-projectconfig.yaml
 
 # tag::content[]
 apiVersion: kargo.akuity.io/v1alpha1

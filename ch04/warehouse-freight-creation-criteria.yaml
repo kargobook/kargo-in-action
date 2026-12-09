@@ -1,0 +1,17 @@
+# Chapter: 4. Modeling your delivery: Warehouses, Freight, and pipelines
+# Section: 4.2.3 Invalid combinations
+# Kargo version: 1.12.8
+# Status: VERIFIED
+
+# tag::content[]
+spec:
+  subscriptions:
+  - image:
+      repoURL: ghcr.io/kargobook/demo-app
+  - chart:
+      repoURL: oci://ghcr.io/kargobook/charts/demo-app
+  freightCreationCriteria:                         # <1>
+    expression: |
+      imageFrom("ghcr.io/kargobook/demo-app").Tag ==
+        chartFrom("oci://ghcr.io/kargobook/charts/demo-app").Version
+# end::content[]

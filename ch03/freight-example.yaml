@@ -1,25 +1,29 @@
 # Chapter: 3. Getting started with Kargo
-# Section: The core resource model
-# Kargo version: 1.12.1
-# Status: UNVERIFIED
+# Section: Building the promotion pipeline
+# Kargo version: 1.12.x
+# Status: VERIFIED
 #
-# This file is illustrative only. Freight is created by Kargo's Warehouse
-# controller; you do not author Freight by hand. Shown here to make the
-# resource's shape visible during the conceptual overview.
+# Captured from `kargo get freight --project demo -o yaml` (CLI 1.12.4,
+# server 1.12.1) on the pass 2 run (2026-10-15), in the order the CLI
+# printed it, trimmed of creationTimestamp, generation, resourceVersion,
+# and uid. Freight is created by the Warehouse; nobody authors it.
 
 # tag::content[]
+alias: awesome-sloth                                   # <1>
 apiVersion: kargo.akuity.io/v1alpha1
+discoveredAt: "2026-10-15T18:47:44Z"
+images:
+- digest: sha256:921b06cbc8160b781f84ae8c70e76a1337947dde1a65285b336c64b9f834f5ec   # <2>
+  repoURL: ghcr.io/kargobook/demo-app
+  tag: 1.1.0                                           # <3>
 kind: Freight
 metadata:
-  name: 666209fd9755a1e48bec6b27f5f447747410dd9e                                    # <1>
+  labels:
+    kargo.akuity.io/alias: awesome-sloth
+  name: 623fdafcd4fba1df51597f00b3cec9d09ce99c90       # <4>
   namespace: demo
-  annotations:
-    kargo.akuity.io/alias: frozen-tauntaun                                          # <2>
 origin:
   kind: Warehouse
-  name: demo-app                                                                    # <3>
-images:
-- repoURL: ghcr.io/kargobook/demo-app
-  tag: 1.2.0                                                                        # <4>
-  digest: sha256:5891b5b522d5df086d0ff0b110fbd9d21bb4fc7163af34d08286a2e846f6be03   # <5>
+  name: demo-app                                       # <5>
+status: {}
 # end::content[]
